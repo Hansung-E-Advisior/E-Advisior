@@ -1,0 +1,78 @@
+#backToStudio {
+  display: block;
+  padding: 11px max(4%, 22px);
+  font:
+    600 14px -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  letter-spacing: -0.03em;
+  color: #2456ce;
+  background: #edf3ff;
+  text-decoration: none;
+}
+#backToStudio:hover {
+  text-decoration: underline;
+}
+.studioArchive {
+  margin: 14px 0 20px;
+  padding: 18px;
+  background: #f4f7fe;
+  border-radius: 14px;
+  color: #1b2d4d;
+}
+.studioArchive > div,
+.studioArchive form,
+.studioVersions span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.studioArchive > div:first-child {
+  justify-content: space-between;
+}
+.studioArchive form {
+  margin: 0;
+}
+.studioArchive input {
+  background: white;
+  width: 186px;
+  border: 1px solid #d6dfef;
+  padding: 9px 12px;
+  border-radius: 9px;
+}
+.studioArchive button {
+  border: 0;
+  font-size: 14px;
+  padding: 8px 11px;
+  min-height: 36px;
+  border-radius: 9px;
+  color: #2154bf;
+}
+.studioArchive button:hover {
+  background: #e2edff;
+}
+.studioArchive form button {
+  color: white;
+  background: #2164e9;
+}
+.studioArchive form button:hover {
+  background: #164cc5;
+}
+.studioVersions {
+  margin-top: 10px;
+}
+.studioVersions span {
+  background: white;
+  border: 1px solid #dce5f5;
+  border-radius: 10px;
+  gap: 0;
+}
+.studioVersions small {
+  color: #5b6980;
+}
+.studioStatus:not(:empty) {
+  display: block;
+  color: #26509b;
+  margin-top: 12px;
+}
