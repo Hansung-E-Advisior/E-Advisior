@@ -41,8 +41,8 @@ C.HV={};V.home=()=>{const P=C.homeParts,me=S.name.length>2?S.name.slice(1):S.nam
  B={now:()=>`<div class="sheet">${first()}</div>${band()}${now()}<div class="h-2 g">${grad()}${acts()}</div>${plan()}`,
   new:()=>top(C.fixed()?'우리 전공에서 배우는 것':`${me}님, 어떤 두 트랙이 끌려요?`,P.land().replace(/<h2>.*?<\/h2>/,''))+band()+plan()+first().replace(/h1>/g,'h2>')+now(),
   job:()=>top(g.left?`${me}님, 이번 학기 뒤 ${g.leftAfter}학점 남아요`:`${me}님, 졸업 학점을 다 채웠어요`,`<div class="h-2 g">${grad()}${acts()}</div>`)+band()+P.folio()+hires()+first().replace(/h1>/g,'h2>')+now()};
- const hv=C.HV[S.hv],body=hv?hv(S.mode,{top,me,g,P}):B[S.mode]();document.body.dataset.hv=S.hv>10?5:S.hv||1;
+ const hv=C.HV[S.hv],body=hv?hv(S.mode,{top,me,g,P}):B[S.mode]();document.body.dataset.hv=S.hv===15||S.hv>20||S.hv>15&&S.mode==='now'?S.hv:S.hv>10?5:S.hv||1;
  return C.pg('home n1 n-'+S.mode+' v'+(S.hv||1),`${body}${news()}<p class="end">가상 학생 화면이에요. 오늘은 ${dayText(DEMO)}로 두었어요. ${lnk('mymenu','홈에서 먼저 볼 것 바꾸기')}</p>`)};
 }
 /* 시안 바로 열기: ?now 재학생, ?new 신입생, ?job 취준생. 뒤에 1~5를 붙이면 시안 번호. 주소마다 저장 공간이 따로다 */
-{const m=location.search.match(/^\?(now|new|job)(1[0-2]|[1-9])?$/),K='hsu-eadvisor-new2'+location.search;if(m&&!localStorage.getItem(K)){const q=m[1];localStorage.setItem(K,JSON.stringify({...C.seed({t:{now:5,new:0,job:7}[q]}),mode:q,hv:+m[2]||1,in:true,...(q==='new'?{pair:[]}:{})}))}}
+{const m=location.search.match(/^\?(now|new|job)(1\d|2[0-2]|[1-9])?$/),K='hsu-eadvisor-new2'+location.search;if(m&&!localStorage.getItem(K)){const q=m[1];localStorage.setItem(K,JSON.stringify({...C.seed({t:{now:5,new:0,job:7}[q]}),mode:q,hv:+m[2]||1,in:true,...(q==='new'?{pair:[]}:{})}))}}

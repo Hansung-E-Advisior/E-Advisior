@@ -73,7 +73,16 @@ HV[11]=(mode,o)=>{const s=HV[5](mode,o);if(mode!=='now')return s;const term=C.ME
 /* 12. 11안의 자리에 원래 시간표를 색 그대로 옮긴다 */
 HV[12]=(mode,o)=>mode!=='now'?HV[5](mode,o):HV[11](mode,o).replace('m5 m11','m5 m12').replace(/<header><h1>[^<]*<\/h1>[\s\S]*?<\/header>/,`<header><h1>이번 주 시간표</h1><span>${lnk('noteNew','강의노트 쓰기')}${C.link('https://learn.hansung.ac.kr','e-Class').replace('<a','<a class="lk"')}${lnk('go:friends','친구 시간표')}</span></header>`);
 
+/* 13. 12안의 시간표만 흰 카드로 띄운다 */
+HV[13]=(mode,o)=>HV[12](mode,o).replace('m5 m12','m5 m12 m13');
+
+/* 14. 시간표와 옆 메뉴를 모두 흰 카드로 띄운다 */
+HV[14]=(mode,o)=>HV[13](mode,o).replace('m12 m13','m12 m13 m14');
+
+/* 15. 14안의 카드 뒤에 파랑에서 청록으로 가는 색을 깐다 */
+HV[15]=(mode,o)=>HV[14](mode,o).replace('m13 m14','m13 m14 m15');
+
 /* 6안의 색 바닥 높이, 8안에서 날을 옮길 때의 방향, 10안의 자리 */
-let was='';const fit=()=>{const s=document.getElementById('sky'),e=document.querySelector('.x6');s.style.height=e?`${e.getBoundingClientRect().bottom+scrollY}px`:''};
+let was='';const fit=()=>{const s=document.getElementById('sky'),e=document.querySelector('.x6,.m15,.sk');s.style.height=e?`${e.getBoundingClientRect().bottom+scrollY+(e.matches('.m21,.m22')?64:e.matches('.m15,.sk')?32:0)}px`:''};
 addEventListener('resize',fit);const af=C.after;C.after=(...a)=>{const r=af(...a);fit();seat();const e=document.querySelector('.x8-now');if(e){const d=e.dataset.d;if(was&&was!==d&&!matchMedia('(prefers-reduced-motion:reduce)').matches)[...e.children].forEach(c=>c.animate([{transform:`translateX(${d>was?90:-90}px)`,opacity:.25},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'}));was=d}else was='';return r};
 }
