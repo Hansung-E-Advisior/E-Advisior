@@ -1,0 +1,49 @@
+// 부기 챗봇 (매뉴얼 78~79쪽). AI 비용 없이 내 상태 계산과 학교 안내 문장 검색으로 답한다.
+{const {$,S,A,F,U,esc,keep,grad,DEMO,termName,ic,robot}=C,I=window.HSU_INFO,log=[];
+const TOP=['졸업까지 뭐가 남았어?','다음 학기에 뭐 들을까?','비교과 점수 몇 점이야?','트랙은 언제 바꿀 수 있어?','수강신청은 몇 학점까지 돼?'];
+C.TOP=TOP;
+const btn=(a,t)=>`<button class="btn s" data-a="${a}">${t}</button>`,src=f=>{const s=I.sources[f.refs[0]];return s?`<small>${/^https?:/.test(s[1]||'')?C.link(s[1],esc(s[0])):esc(s[0])}</small>`:''};
+const STOP=/^(언제|어디서|누구|얼마|무슨|어떤|들을|받을|어떻게|무엇|뭐|뭐가|어디|알려줘|알려|있어|있나요|되나요|해야|하나요|몇|나|내|좀|수|것|거|이|그|저|은|는|을|를|할|돼|야)$/,words=q=>q.replace(/바(꾸|꿀|꿔|꾼)\S*/g,'변경').replace(/(고르|고를|골라)\S*/g,'선택').replace(/수강 ?신청\S*/g,'수강신청').replace(/[?!.,~]/g,' ').split(/\s+/).map(w=>w.replace(/(으로|에서|에는|까지|부터|이야|인가요|해요|하고|이나|은|는|이|가|을|를|에|의|도|로|야)$/,'')).filter(w=>w.length>1&&!STOP.test(w));
+// 어디에나 나오는 말. 이 말만 맞은 글은 답으로 쓰지 않는다.
+const COMMON=/^(조건|신청|학점|자격|기간|필요|방법|가능|졸업|이수|학기|대상|기준|트랙|전공|과목|하려면)/;
+function find(q){const w=words(q),key=w.filter(x=>!COMMON.test(x));if(!w.length)return [];const mine=S.pair.filter(Boolean).flatMap(n=>[n,T[n].unit]);
+  return I.facts.map(f=>{const t=f.item,b=f.value.join(' ')+f.more.join(' ');let s=0;if(key.length&&!key.every(x=>(t+b+f.unit+f.track).includes(x)))return null;w.forEach(x=>{if(t.includes(x))s+=4;else if(b.includes(x))s+=1.5});if(!s)return null;if(f.unit==='학교 공통')s+=1;else if(mine.some(m=>f.unit===m||f.track===m))s+=2;else if(!w.some(x=>(f.unit+f.track).includes(x)&&!COMMON.test(x)))return null;return {f,s}}).filter(x=>x&&x.s>=3.5).sort((a,b)=>b.s-a.s).filter((x,i,l)=>i<2&&x.s>=l[0].s*.8).map(x=>x.f)}
+function answer(q){
+  if(/졸업/.test(q)&&/남|부족|몇|현황/.test(q)){const g=grad(false),l=g.rows.filter(r=>r.got<r.need);return `${g.left}학점과 비교과 ${Math.max(0,g.pointsNeed-g.points)}점이 남았어요.<br>모자란 영역: ${l.map(r=>`${esc(C.rname(r))} ${r.need-r.got}`).join(', ')||'없음'}<br>${btn('go:progress','현황 보기')}`}
+  if(/비교과|포인트/.test(q)&&/몇|점수|남/.test(q)){const p=grad(false).points;return `지금 ${p}점이에요. 졸업까지 ${Math.max(0,800-p)}점 남았어요.<br>${btn('go:catalog','신청할 수 있는 비교과')}`}
+  if(/다음 ?학기|추천|뭐 들/.test(q)&&S.t<7){const t=S.t+1,l=C.recs(t,'fit').slice(0,4),mo=S.pair[0]?C.more(t,l.map(x=>x.code)):{major:[],lib:[]},nm=x=>esc(C.course(x.code).name);if(S.pair[0]){const r=C.split(t,'fit'),li=(h,x,k)=>x.length?`<b>${h}</b><br>${x.slice(0,k).map(y=>'· '+nm(y)).join('<br>')}<br>`:'';if(r.need.length||r.good.length)return `${termName(t)} 추천이에요.<br>${li('꼭 들어야 해요',r.need,6)}${li('먼저 들으면 좋아요',r.good,3)}${r.lib.length?'교양으로는 '+r.lib.slice(0,2).map(nm).join(', ')+'<br>':''}${btn('explore:'+t,'이유 보고 담으러 가기')}`}return l.length?`${termName(t)}에는 이 과목부터 보세요.<br>${l.map(x=>'· '+esc(C.course(x.code).name)).join('<br>')}${mo.major.length?'<br>전공선택으로는 '+mo.major.slice(0,3).map(nm).join(', '):''}${mo.lib.length?'<br>교양으로는 '+mo.lib.slice(0,2).map(nm).join(', '):''}<br>${btn('explore:'+t,'담으러 가기')}`:!S.pair[0]&&!C.fixed()?(x=>`전공과목은 트랙을 고른 뒤 정해져요. 트랙은 1학년 2학기에 골라요.${x.length?`<br>교양은 먼저 담을 수 있어요.<br>${x.map(y=>'· '+nm(y)).join('<br>')}`:''}<br>${btn('explore:'+t,'담으러 가기')}`)(C.more(t,[]).lib.slice(0,3)):`${termName(t)} 전공은 이미 채웠어요.`}
+  if(/오늘/.test(q)&&/수업|일정/.test(q)){const l=C.classesOn(DEMO);return `${l.map(c=>slotTime(c.a)+' '+esc(C.nick(c))).join('<br>')||'오늘은 수업이 없어요.'}<br>${btn('go:today','오늘 일정')}`}
+  if(/연락처|전화번호|문의처/.test(q)){const n=S.pair[0]?S.pair.map(x=>[short(x),T[x].tel]):C.groups().map(g=>[short(g[0]),[...new Set(g[1].map(x=>T[x].tel).filter(Boolean))].join(', ')]);return `${n.filter(x=>x[1]).map(x=>esc(x[0])+' '+esc(x[1])).join('<br>')||'확인된 연락처가 없어요.'}<br>학생성공센터 02-760-4216`}
+  if(/학식|식당|식단/.test(q))return `식단 자료는 아직 연결되지 않았어요. 학교 누리집에서 확인해 주세요.<br>${C.link('https://www.hansung.ac.kr','한성대 누리집 열기')}`;
+  if(/증명서/.test(q)&&!/학점은행/.test(q))return `상상관 1층 로비 자동발급기에서 09:00~22:00에 뗄 수 있어요.<br>학교 홈페이지 아래쪽 증명 발급, 주민센터와 정부24에서도 돼요.<br>재학생은 500원이에요. 졸업예정증명서와 교육비납입증명서는 무료예요.`;
+  if(/학사 ?일정/.test(q))return `${C.SCHOOL.map(x=>x[0].replace(/-/g,'.')+' '+esc(x[1])).join('<br>')}<br><small>2026-12-11 졸업사정 공지에서 확인한 날짜예요.</small>`;
+  if(/도서관|학술정보관/.test(q)&&!/졸업|비교과/.test(q))return `학술정보관 누리집에서 책과 열람실을 확인할 수 있어요.<br>${C.link('https://hsel.hansung.ac.kr','학술정보관 열기')}`;
+  if(/시간표/.test(q))return `과목을 고르면 겹치지 않게 짜 드려요.<br>${btn('go:sim','시간표 짜기')}`;if(/이력서|포트폴리오/.test(q))return `적어 둔 활동으로 바로 만들 수 있어요.<br>${btn('go:report','이력서 만들기')}`;
+  if(/^(안녕|하이|ㅎㅇ|반가)/.test(q.trim()))return '안녕하세요. 졸업, 과목, 비교과, 학사 제도를 물어보세요.';
+  const cn=C.searchCourses({q:q.replace(/(언제|시간|알려줘|과목|열려|몇 ?학점|이야|야|\?)/g,'').trim()});
+  // 이름이 같은 과목은 내 트랙 것을 먼저 쓰고, 열리는 학기를 바로 답한다.
+  const own=cn.filter(k=>S.pair.some(n=>n&&INDEX[n].has(k))),c=own.length?own:cn;
+  if(c.length&&cn.length<8&&words(q).length)return c.slice(0,4).map(k=>{const x=C.course(k),st=S.courses[k],w=NAME[k]?Object.keys(INDEX).filter(n=>INDEX[n].has(k)).map(short).slice(0,2).join(', '):x.area||'교양';return `<b>${esc(x.name)}</b> ${x.credit}학점 · ${esc(w)}<br>${x.sems.length?x.sems.join('·')+'학기에 열려요.':'열리는 학기를 확인하지 못했어요.'}${st&&st.s!=='miss'?` 내 계획에는 ${termName(st.t)}에 있어요.`:''}<br>${btn('info:'+k,'자세히')}`}).join('<hr>');
+  const t=Object.keys(T).find(n=>q.replace(/\s/g,'').includes(short(n).replace(/\s/g,''))),f=find(q);
+  if(t&&!/졸업|언제|조건|기준|신청|변경|바꾸|바꿀/.test(q))return `<b>${esc(short(t))}</b><br>${esc(EASY[t][0])}<br>${T[t].jobs.slice(0,2).map(esc).join('<br>')}<br>${T[t].tel?'문의 '+esc(T[t].tel)+'<br>':''}${btn('mapOpen:'+t,'전공 지도 보기')}`;
+  if(f.length)return f.map(x=>`<b>${x.unit==='학교 공통'?'':esc((x.track||x.unit)+' ')}${esc(x.item)}</b><br>${x.value.concat(x.more).slice(0,5).map(esc).join('<br>')}${x.status==='확인'?'':'<br>학과에 한 번 더 확인하세요.'}${src(x)}`).join('<hr>');
+  if(/졸업/.test(q))return `졸업하려면 130학점과 비교과 800점이 필요하고, 트랙마다 내야 하는 것이 따로 있어요. 어학이나 자격증도 트랙마다 달라요.<br>${btn('go:progress','내 트랙이 요구하는 것 보기')}`;
+  if(t)return `${esc(EASY[t][0])}<br>${T[t].tel?'문의 '+esc(T[t].tel)+'<br>':''}${btn('mapOpen:'+t,'전공 지도 보기')}`;
+  return '확인된 학교 자료에서 답을 찾지 못했어요. 학생성공센터에 물어보세요.<br>'+btn('opinion','의견 남기기')+' 학생성공센터 02-760-4216'}
+const now=()=>new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});
+const say=q=>{const t=now();log.push(['me',esc(q),q,t],['bot',answer(q),'',t]);draw()};
+// 자주 질문하는 정보: 누르면 그대로 물어본다
+const GRID=[['people','교내 연락처','학과 연락처 알려줘'],['fork','학식 메뉴','학식 메뉴 알려줘'],['cal','학사일정','학사일정 알려줘'],['print','증명서','증명서는 어디서 떼?'],['list','학점조회','졸업까지 뭐가 남았어?'],['flag','졸업','졸업 조건이 뭐야?'],['basket','수강신청','수강신청은 몇 학점까지 돼?'],['star','비교과','비교과 점수 몇 점이야?'],['clock','시간표','시간표 짜고 싶어'],['move','트랙 변경','트랙은 언제 바꿀 수 있어?'],['book','도서관','도서관 알려줘']];
+const starB=(on,a)=>`<button class="st ${on?'on':''}" data-a="${a}" aria-label="${on?'즐겨찾기 빼기':'즐겨찾기'}" aria-pressed="${on}">${ic('star',20)}</button>`;
+function draw(){const b=$('#bot'),k=U.bk||'',old=b.querySelector('input')?.value||'';b.innerHTML=`<header><b>부기에게 묻기</b><button data-a="opinion" aria-label="의견 보내기">${ic('pencil',24)}</button><button data-a="bot" aria-label="챗봇 닫기">✕</button></header><div class="talk">${robot(34)}<div class="bot hello"><button class="lnk pv" data-a="botPriv">질문은 어디에 남나요?</button><p>${esc(S.name)}님 안녕하세요, 무엇이 궁금한가요?</p><p>학교 안내와 내 계획에서 찾아 답해요.</p><div class="gr">${GRID.map((g,i)=>`<button data-a="botAsk:${i}:g">${ic(g[0],28)}${g[1]}</button>`).join('')}</div></div>
+  ${log.map((m,i)=>m[0]==='me'?`<div class="me">${starB(S.stars.includes(m[2]),`star:${i}:l`)}<span>${m[1]}</span></div><time class="r">${m[3]}</time>`:`${robot(34)}<div class="bot">${m[1]}</div>`).join('')}</div>
+  <div class="top"><button data-a="botTab:top" aria-expanded="${k==='top'}">${k==='star'?`모아 둔 질문 (${S.stars.length}/10)`:'많이 묻는 질문'}<i>${k?'⌄':'⌃'}</i></button>${k==='top'?TOP.slice(0,5).map((s,i)=>`<p><button data-a="botAsk:${i}:t">${s}</button></p>`).join(''):k==='star'?S.stars.map((s,i)=>`<p><button data-a="botAsk:${i}:s">${esc(s)}</button><button class="ib" data-a="star:${i}:s" aria-label="즐겨찾기에서 삭제">${ic('trash',18)}</button></p>`).join('')||'<p class="sub">내 질문 옆 별을 누르면 여기에 모여요.</p>':''}</div>
+  <form data-f="chat"><input name="q" maxlength="100" required autocomplete="off" placeholder="궁금한 것을 적어 보세요" aria-label="질문" value="${esc(old)}"><button aria-label="보내기">${ic('send',24)}</button>${starB(k==='star','botTab:star')}</form>`;const t=b.querySelector('.talk');t.scrollTop=log.length?t.scrollHeight:0}
+A.bot=()=>{const b=$('#bot');b.hidden=!b.hidden;if(!b.hidden){draw();if(innerWidth>700)b.querySelector('input').focus()}};
+A.botTab=k=>{U.bk=U.bk===k||k==='top'&&U.bk==='star'?'':k;draw()};const pick=(i,w)=>w==='t'?TOP[i]:w==='s'?S.stars[i]:w==='g'?GRID[i][2]:log[i][2],clear=()=>{const i=$('#bot input');if(i)i.value=''};A.botAsk=(i,w)=>{const q=pick(i,w);U.bk='';say(q)};F.chat=o=>{if(!o.q.trim())return;U.bk='';clear();say(o.q.trim());$('#bot input').focus()};
+A.star=(i,w)=>{const q=pick(i,w);if(S.stars.includes(q))S.stars=S.stars.filter(x=>x!==q);else if(S.stars.length>=10)return C.toast('즐겨찾기는 10개까지예요');else S.stars.push(q);keep();draw()};
+A.opinion=k=>C.open(k==='ev'?`<div class="tabs"><button aria-selected="false" data-a="opinion">의견 보내기</button><button aria-selected="true" data-a="noop">이벤트 참여</button></div><p class="none cen">지금 열린 이벤트가 없어요.</p>`:`<div class="tabs"><button aria-selected="true" data-a="noop">의견 보내기</button><button aria-selected="false" data-a="opinion:ev">이벤트 참여</button></div><h2 class="cen">무엇을 고치면 좋을까요?</h2><form data-f="opinion"><textarea name="t" rows="5" required maxlength="1000" autofocus placeholder="불편한 점이나 바라는 점" aria-label="의견"></textarea><p class="sub">개인정보는 적지 마세요. 지금은 이 브라우저에만 저장돼요.</p><button class="btn main big">보내기</button></form>`,'small');
+F.opinion=o=>{if(!o.t.trim())return;S.opinions.push(o.t);keep();C.close();C.toast('의견을 저장했어요')};
+A.botPriv=()=>C.open('<h2>질문은 어디에 남나요?</h2><p>질문과 답은 이 브라우저 안에서만 처리하고 밖으로 보내지 않아요. 질문 내용은 화면을 새로 열면 사라지고, 즐겨찾기와 의견만 이 브라우저에 남아요.</p>','small');
+C.answer=answer;
+}
