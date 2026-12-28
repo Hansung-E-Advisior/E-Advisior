@@ -1,0 +1,9 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>클로드 26안과 스페이스 모드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>*{box-sizing:border-box;margin:0}body{font:400 15px/1.5 'Pretendard Variable',Pretendard,sans-serif;color:#161d2e}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}:focus-visible{outline:2px solid #2f6df0;outline-offset:2px}nav{height:48px;background:#161d2e;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px}nav b{font-weight:600}nav button{padding:6px 12px;border-radius:10px;white-space:nowrap}nav [aria-pressed=true]{background:#fff;color:#161d2e;font-weight:600}iframe{display:block;border:0;width:100%;height:calc(100vh - 48px)}</style></head>
+<body><nav><b>26안</b><div><button data-m="now">재학생</button><button data-m="new">신입생</button><button data-m="job">취준생</button></div></nav><iframe title="26안"></iframe>
+<script>
+const B=[...document.querySelectorAll('button')];
+function draw(m){if(!B.some(b=>b.dataset.m===m))m='now';history.replaceState(0,'','#'+m);B.forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));document.querySelector('iframe').src='app.html?'+m+'26'}
+B.forEach(b=>b.onclick=()=>draw(b.dataset.m));draw(location.hash.slice(1));
+</script></body></html>
